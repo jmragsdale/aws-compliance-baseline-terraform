@@ -282,6 +282,17 @@ variable "availability_zone_count" {
   }
 }
 
+variable "availability_zone_names" {
+  description = "Optional allowlist of Availability Zone names for the baseline VPC. null pins the region's a-d zones; set it when an account lacks one of those."
+  type        = list(string)
+  default     = null
+
+  validation {
+    condition     = var.availability_zone_names == null || length(coalesce(var.availability_zone_names, [])) >= 2
+    error_message = "availability_zone_names must list at least two zones when set."
+  }
+}
+
 # ---------------------------------------------------------------------------
 # Tagging
 # ---------------------------------------------------------------------------

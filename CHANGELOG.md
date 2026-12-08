@@ -3,6 +3,21 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- Network module: the `aws_availability_zones` lookup now pins zone identity with a
+  `zone-name` allowlist (the region's a-d zones by default), so the result set cannot
+  silently grow when AWS adds a zone. Fixes Checkov `CKV_AWS_394`, which failed CI.
+  A postcondition fails the plan clearly if fewer zones match than
+  `availability_zone_count` needs.
+
+### Added
+
+- `availability_zone_names` input (root and network module) to override the default
+  zone allowlist.
+
 ## [0.1.0] - 2026-08-13
 
 ### Added

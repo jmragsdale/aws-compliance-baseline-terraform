@@ -12,12 +12,29 @@
 # the API" with "what talked to what".
 # ---------------------------------------------------------------------------
 
+# Zone identity is pinned to an explicit allowlist (CM-2 baseline configuration,
+# Checkov CKV_AWS_394). An open lookup would let the result set grow when AWS
+# adds an Availability Zone, so the same code could place subnets differently
+# from one plan to the next. Default allowlist: the region's a-d zones, which
+# covers the 2-4 zones this module accepts; override with availability_zone_names.
 data "aws_availability_zones" "available" {
   state = "available"
 
   filter {
     name   = "opt-in-status"
     values = ["opt-in-not-required"]
+  }
+
+  filter {
+    name   = "zone-name"
+    values = local.pinned_zone_names
+  }
+
+  lifecycle {
+    postcondition {
+      condition     = length(self.names) >= var.availability_zone_count
+      error_message = "Fewer pinned Availability Zones are available than availability_zone_count requires. Set availability_zone_names to zones that exist in this account and region."
+    }
   }
 }
 
@@ -27,6 +44,11 @@ locals {
   tags = merge(var.tags, { Module = "network" })
 
   region = data.aws_region.current.region
+
+  pinned_zone_names = coalesce(
+    var.availability_zone_names,
+    [for letter in ["a", "b", "c", "d"] : "${data.aws_region.current.region}${letter}"],
+  )
 
   azs = slice(data.aws_availability_zones.available.names, 0, var.availability_zone_count)
 

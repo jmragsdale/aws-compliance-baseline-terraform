@@ -23,6 +23,17 @@ variable "availability_zone_count" {
   }
 }
 
+variable "availability_zone_names" {
+  description = "Explicit allowlist of Availability Zone names (for example [\"us-east-1a\", \"us-east-1b\"]). null pins the region's a-d zones."
+  type        = list(string)
+  default     = null
+
+  validation {
+    condition     = var.availability_zone_names == null || length(coalesce(var.availability_zone_names, [])) >= 2
+    error_message = "availability_zone_names must list at least two zones when set."
+  }
+}
+
 variable "log_archive_bucket_arn" {
   description = "ARN of the central log archive that flow logs are delivered to."
   type        = string

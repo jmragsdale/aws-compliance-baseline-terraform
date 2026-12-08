@@ -182,6 +182,7 @@ module "network" {
   tags                         = local.tags
   vpc_cidr                     = var.vpc_cidr
   availability_zone_count      = local.availability_zone_count
+  availability_zone_names      = var.availability_zone_names
   log_archive_bucket_arn       = local.log_archive_bucket_arn
   flow_log_aggregation_seconds = local.bl.flow_log_aggregation_seconds
   enable_vpc_endpoints         = var.enable_vpc_endpoints
